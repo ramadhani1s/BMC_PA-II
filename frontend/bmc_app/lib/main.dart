@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'services/api_service.dart';
+import 'pages/login_page.dart';
+import 'pages/register_page.dart';
 
 void main() {
   runApp(MyApp());
@@ -9,39 +10,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: MentorPage(),
-    );
-  }
-}
-
-class MentorPage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("Mentor BMC"),
-      ),
-      body: FutureBuilder(
-        future: ApiService.getMentors(),
-        builder: (context, snapshot) {
-
-          if (!snapshot.hasData) {
-            return Center(child: CircularProgressIndicator());
-          }
-
-          var mentors = snapshot.data as List;
-
-          return ListView.builder(
-            itemCount: mentors.length,
-            itemBuilder: (context, index) {
-              return ListTile(
-                title: Text(mentors[index]['name']),
-                subtitle: Text(mentors[index]['subject']),
-              );
-            },
-          );
-        },
-      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => LoginPage(),
+        '/register': (context) => RegisterPage(),
+        '/admin': (context) => Scaffold(body: Center(child: Text("Admin Page"))),
+        '/mentor': (context) => Scaffold(body: Center(child: Text("Mentor Page"))),
+        '/siswa': (context) => Scaffold(body: Center(child: Text("Siswa Page"))),
+      },
     );
   }
 }
