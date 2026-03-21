@@ -12,17 +12,19 @@ class _RegisterPageState extends State<RegisterPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  int selectedRole = 3; // default siswa
-
   void handleRegister() async {
+
     bool success = await ApiService.register(
       namaController.text,
       emailController.text,
       passwordController.text,
-      selectedRole,
     );
 
     if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Register berhasil, tunggu verifikasi admin")),
+      );
+
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -39,38 +41,30 @@ class _RegisterPageState extends State<RegisterPage> {
         padding: EdgeInsets.all(16),
         child: Column(
           children: [
+
             TextField(
               controller: namaController,
               decoration: InputDecoration(labelText: "Nama"),
             ),
+
             TextField(
               controller: emailController,
               decoration: InputDecoration(labelText: "Email"),
             ),
+
             TextField(
               controller: passwordController,
               obscureText: true,
               decoration: InputDecoration(labelText: "Password"),
             ),
 
-            DropdownButton<int>(
-              value: selectedRole,
-              items: [
-                DropdownMenuItem(value: 1, child: Text("Admin")),
-                DropdownMenuItem(value: 2, child: Text("Mentor")),
-                DropdownMenuItem(value: 3, child: Text("Siswa")),
-              ],
-              onChanged: (value) {
-                setState(() {
-                  selectedRole = value!;
-                });
-              },
-            ),
+            SizedBox(height: 20),
 
             ElevatedButton(
               onPressed: handleRegister,
               child: Text("Register"),
-            ),
+            )
+
           ],
         ),
       ),
