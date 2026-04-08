@@ -8,14 +8,19 @@ import (
 )
 
 func ConnectDB() *sql.DB {
+    connStr := "host=localhost user=postgres password=yohana dbname=bmc_db sslmode=disable"
 
-	connStr := "host=localhost user=postgres password=ramadhani12 dbname=bmc_db sslmode=disable"
+    db, err := sql.Open("postgres", connStr)
+    if err != nil {
+        log.Fatal("Gagal membuka koneksi:", err)
+    }
 
-	db, err := sql.Open("postgres", connStr)
+    // TEST KONEKSI
+    err = db.Ping()
+    if err != nil {
+        log.Fatal("Gagal connect ke PostgreSQL:", err)
+    }
 
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	return db
+    log.Println("✅ Berhasil terhubung ke database bmc_db")
+    return db
 }
