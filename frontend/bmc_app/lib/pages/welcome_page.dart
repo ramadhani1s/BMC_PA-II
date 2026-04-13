@@ -73,7 +73,10 @@ class _WelcomePageState extends State<WelcomePage> {
                 height: 56,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, '/login-register-choice');
+                    Navigator.pushReplacementNamed(
+                      context,
+                      '/login-register-choice',
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF1E7BD8),

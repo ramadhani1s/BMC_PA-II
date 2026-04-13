@@ -11,14 +11,20 @@ class LoginRegisterChoicePage extends StatelessWidget {
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - MediaQuery.of(context).padding.bottom,
+              minHeight:
+                  MediaQuery.of(context).size.height -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // TOP SECTION - Logo & Title
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 40,
+                  ),
                   child: Column(
                     children: [
                       // Logo BMC
@@ -177,10 +183,7 @@ class LoginRegisterChoicePage extends StatelessWidget {
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(
-                                Icons.login,
-                                color: Color(0xFF1E7BD8),
-                              ),
+                              Icon(Icons.login, color: Color(0xFF1E7BD8)),
                               SizedBox(width: 10),
                               Text(
                                 'Sudah Punya Akun',
@@ -203,10 +206,7 @@ class LoginRegisterChoicePage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 20),
                   child: Text(
                     '© 2026 Bimbel Bintang Muda Center',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[500],
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey[500]),
                   ),
                 ),
               ],

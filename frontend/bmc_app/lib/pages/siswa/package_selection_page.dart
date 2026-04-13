@@ -24,9 +24,9 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi lengkap 1 semester',
         'Try Out bulanan',
-        'Konsultasi mentor'
+        'Konsultasi mentor',
       ],
-      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026'
+      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026',
     },
     {
       'id': 2,
@@ -41,9 +41,9 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi lengkap 3 semester',
         'Try Out bulanan',
-        'Konsultasi mentor'
+        'Konsultasi mentor',
       ],
-      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026'
+      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026',
     },
     {
       'id': 3,
@@ -56,8 +56,8 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi lengkap 1 semester',
         'Try Out bulanan',
-        'Konsultasi mentor'
-      ]
+        'Konsultasi mentor',
+      ],
     },
     {
       'id': 4,
@@ -72,9 +72,9 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi lengkap 3 semester',
         'Try Out bulanan',
-        'Konsultasi mentor'
+        'Konsultasi mentor',
       ],
-      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026'
+      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026',
     },
     {
       'id': 5,
@@ -87,8 +87,8 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi lengkap 1 semester',
         'Try Out bulanan',
-        'Konsultasi dengan Mentor'
-      ]
+        'Konsultasi dengan Mentor',
+      ],
     },
     {
       'id': 6,
@@ -103,9 +103,9 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
         '10 siswa per kelas',
         'Materi persiapan SNBT lengkap untuk kelas 12',
         'Try Out SNBT mingguan',
-        'Drilling soal intensif'
+        'Drilling soal intensif',
       ],
-      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026'
+      'promoDate': 'Promo Spesial 01 Jan - 31 Mar 2026',
     },
   ];
 
@@ -119,7 +119,12 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
             // BLUE HEADER (Purple Blue #2541B2)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 20),
+              padding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: 20,
+              ),
               decoration: const BoxDecoration(
                 color: Color(0xFF2541B2),
                 borderRadius: BorderRadius.only(
@@ -191,11 +196,12 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color:
-                                      const Color(0xFF1B5E99).withOpacity(0.2),
+                                  color: const Color(
+                                    0xFF1B5E99,
+                                  ).withOpacity(0.2),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
-                                )
+                                ),
                               ]
                             : [],
                       ),
@@ -256,7 +262,11 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                           // Info Row
                           Row(
                             children: [
-                              const Icon(Icons.people, size: 14, color: Colors.grey),
+                              const Icon(
+                                Icons.people,
+                                size: 14,
+                                color: Colors.grey,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 '${package['sessions']} ',
@@ -266,8 +276,11 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              const Icon(Icons.calendar_today,
-                                  size: 14, color: Colors.grey),
+                              const Icon(
+                                Icons.calendar_today,
+                                size: 14,
+                                color: Colors.grey,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 package['duration'] as String,
@@ -286,9 +299,11 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                               padding: const EdgeInsets.only(bottom: 4),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.check_circle,
-                                      size: 14,
-                                      color: Color(0xFF4CAF50)),
+                                  const Icon(
+                                    Icons.check_circle,
+                                    size: 14,
+                                    color: Color(0xFF4CAF50),
+                                  ),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: Text(
@@ -317,7 +332,8 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                                 // Normal Price (strikethrough if promo)
                                 if (package['priceNormal'] != null)
                                   Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Harga Normal',
@@ -333,7 +349,8 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                                         style: const TextStyle(
                                           fontSize: 13,
                                           color: Colors.grey,
-                                          decoration: TextDecoration.lineThrough,
+                                          decoration:
+                                              TextDecoration.lineThrough,
                                           decorationThickness: 2,
                                         ),
                                       ),
@@ -342,11 +359,14 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                                   ),
                                 // Promo Price
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      package['priceNormal'] != null ? 'Harga Promo' : 'Harga Normal',
+                                      package['priceNormal'] != null
+                                          ? 'Harga Promo'
+                                          : 'Harga Normal',
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: package['priceNormal'] != null
@@ -394,10 +414,7 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border(
-                    top: BorderSide(
-                      color: Colors.grey[200]!,
-                      width: 1,
-                    ),
+                    top: BorderSide(color: Colors.grey[200]!, width: 1),
                   ),
                 ),
                 child: SizedBox(
@@ -405,8 +422,9 @@ class _PackageSelectionPageState extends State<PackageSelectionPage> {
                   height: 50,
                   child: ElevatedButton(
                     onPressed: () {
-                      final selected =
-                          packages.firstWhere((p) => p['id'] == _selectedPackageId);
+                      final selected = packages.firstWhere(
+                        (p) => p['id'] == _selectedPackageId,
+                      );
                       Navigator.pushNamed(
                         context,
                         '/payment-confirmation',

@@ -6,7 +6,6 @@ import 'pages/login_register_choice_page.dart';
 import 'pages/admin_login_page.dart';
 import 'pages/admin_dashboard_page.dart';
 import 'pages/register_page.dart';
-import 'pages/admin_page.dart';
 import 'pages/add_mentor_page.dart';
 import 'pages/siswa/siswa_register_page.dart';
 import 'pages/siswa/siswa_register_new_page.dart';
@@ -43,7 +42,7 @@ class MyApp extends StatelessWidget {
         '/login': (context) => LoginPage(),
         '/admin-login': (context) => const AdminLoginPage(),
         '/admin-dashboard': (context) => const AdminDashboardPage(),
-        
+
         '/register': (context) => const RegisterPage(),
         '/siswa-register': (context) => const SiswaRegisterNewPage(),
         '/register-success': (context) {
@@ -54,16 +53,21 @@ class MyApp extends StatelessWidget {
         // Siswa Packages & Payment Flow
         '/packages': (context) => const PackageSelectionPage(),
         '/payment-confirmation': (context) {
-          final package = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final package =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
           return PaymentConfirmationPage(package: package ?? {});
         },
         '/virtual-account': (context) {
-          final data = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final data =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
           return VirtualAccountPage(data: data ?? {});
         },
         '/waiting-payment': (context) => const WaitingPaymentPage(),
 
-        '/admin': (context) => const AdminPage(),
+        '/admin': (context) =>
+            const AdminDashboardPage(), // Main admin dashboard (verifikasi pembayaran)
         '/add-mentor': (context) => const AddMentorPage(),
 
         '/mentor': (context) => const MentorPage(),

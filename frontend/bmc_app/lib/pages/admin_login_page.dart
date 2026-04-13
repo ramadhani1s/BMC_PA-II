@@ -40,9 +40,10 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
         final role = response['role'] ?? 'siswa';
         final email = _emailController.text;
         final nama = response['nama'] ?? 'Admin';
-        
+        final userId = response['id'] as int?;
+
         // Simpan session
-        await SessionService.saveSession(nama, role);
+        await SessionService.saveSession(nama, role, userId: userId);
 
         if (role == 'admin') {
           if (mounted) {
@@ -53,10 +54,15 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
             );
           }
         } else {
-          _showSnackBar('Hanya admin yang bisa login di halaman ini', Colors.red);
+          _showSnackBar(
+            'Hanya admin yang bisa login di halaman ini',
+            Colors.red,
+          );
         }
       } else {
-        final message = response != null ? (response['message'] ?? 'Login gagal') : 'Koneksi gagal';
+        final message = response != null
+            ? (response['message'] ?? 'Login gagal')
+            : 'Koneksi gagal';
         _showSnackBar(message as String, Colors.red);
       }
     } catch (e) {
@@ -79,17 +85,26 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAFBFC),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // BLUE HEADER
+              // MODERN HEADER - Login Admin
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 30),
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 24,
+                  bottom: 32,
+                ),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF1E7BD8),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF1565C0), Color(0xFF1976D2)],
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,32 +112,37 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Login Admin',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        const Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 24,
                         ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: 24,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Login Admin 👨‍💼',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Kelola mentors dan verifikasi pembayaran siswa',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontSize: 12,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Kelola mentors dan verifikasi pembayaran siswa',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                        height: 1.4,
-                      ),
                     ),
                   ],
                 ),
@@ -130,61 +150,63 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
               // BODY
               Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Logo
-                    Center(
-                      child: Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          image: const DecorationImage(
-                            image: AssetImage('assets/images/bmc_logo.jpeg'),
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                        child: Image.asset(
-                          'assets/images/bmc_logo.jpeg',
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(
-                              Icons.admin_panel_settings,
-                              size: 60,
-                              color: Color(0xFF1E7BD8),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 32),
-
                     // Email Field
                     const Text(
                       'Email Admin',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black87,
+                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       enabled: !_isLoading,
                       decoration: InputDecoration(
-                        hintText: 'admin@bmc.com',
-                        prefixIcon: const Icon(Icons.email, size: 20),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                        hintText: 'Masukkan email admin',
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFB0BEC5),
+                          fontSize: 14,
                         ),
+                        prefixIcon: const Icon(
+                          Icons.email_outlined,
+                          color: Color(0xFF90A4AE),
+                          size: 20,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE0E0E0),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE0E0E0),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF1565C0),
+                            width: 2,
+                          ),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFAFBFC),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 14,
+                          vertical: 16,
                         ),
                       ),
                     ),
@@ -196,36 +218,65 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                       'Password',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black87,
+                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _passwordController,
                       obscureText: !_isPasswordVisible,
                       enabled: !_isLoading,
                       decoration: InputDecoration(
                         hintText: 'Masukkan password',
-                        prefixIcon: const Icon(Icons.lock, size: 20),
-                        suffixIcon: IconButton(
-                          icon: Icon(
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFB0BEC5),
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline,
+                          color: Color(0xFF90A4AE),
+                          size: 20,
+                        ),
+                        suffixIcon: GestureDetector(
+                          onTap: () {
+                            setState(
+                              () => _isPasswordVisible = !_isPasswordVisible,
+                            );
+                          },
+                          child: Icon(
                             _isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: const Color(0xFF90A4AE),
                             size: 20,
                           ),
-                          onPressed: () {
-                            setState(() =>
-                                _isPasswordVisible = !_isPasswordVisible);
-                          },
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE0E0E0),
+                          ),
                         ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE0E0E0),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF1565C0),
+                            width: 2,
+                          ),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFFAFBFC),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 14,
+                          vertical: 16,
                         ),
                       ),
                     ),
@@ -235,33 +286,50 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                     // Login Button
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _handleAdminLogin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E7BD8),
+                          backgroundColor: const Color(0xFFEE5A52),
+                          disabledBackgroundColor: const Color(0xFFEEA5A0),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          elevation: 0,
+                          elevation: 2,
+                          shadowColor: const Color(
+                            0xFFEE5A52,
+                          ).withValues(alpha: 0.4),
                         ),
                         child: _isLoading
                             ? const SizedBox(
                                 height: 24,
                                 width: 24,
                                 child: CircularProgressIndicator(
-                                  valueColor:
-                                      AlwaysStoppedAnimation(Colors.white),
+                                  valueColor: AlwaysStoppedAnimation(
+                                    Colors.white,
+                                  ),
                                   strokeWidth: 3,
                                 ),
                               )
-                            : const Text(
-                                'Login Sebagai Admin',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
+                            : const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.login_outlined,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Masuk Sekarang',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                                ],
                               ),
                       ),
                     ),
@@ -273,11 +341,12 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                       child: TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: const Text(
-                          'Kembali',
+                          '← Kembali ke Login Siswa',
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF1E7BD8),
-                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            color: Color(0xFF1565C0),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.2,
                           ),
                         ),
                       ),

@@ -173,20 +173,44 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await ApiService.register(
-        _namaController.text,
-        _emailController.text,
-        _passwordController.text,
+      print("📋 Submitting FULL registration:");
+      print("   Siswa: ${_namaController.text}");
+      print("   Kelas: ${_kelasController.text}");
+      print("   Ayah: ${_namaAyahController.text}");
+      print("   Ibu: ${_namaIbuController.text}");
+
+      final result = await ApiService.registerSiswa(
+        nama: _namaController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+        phoneNumber: _noWaController.text,
+        kelas: _kelasController.text,
+        asalSekolah: _sekolahController.text,
+        alamatSiswa: _alamatController.text,
+        namaAyah: _namaAyahController.text,
+        pekerjaanAyah: _pekerjaanAyahController.text,
+        phoneAyah: _noWaAyahController.text,
+        alamatAyah: _alamatAyahController.text,
+        namaIbu: _namaIbuController.text,
+        pekerjaanIbu: _pekerjaanIbuController.text,
+        phoneIbu: _noWaIbuController.text,
+        alamatIbu: _alamatIbuController.text,
+        fotoTandaTangan: _fotoFileName,
+        tandaTanganOtp: _tandaTanganFileName,
+        persetujuanLogin: _isParentAgreed,
       );
 
       if (result) {
         if (!mounted) return;
+        print("✅ Registration successful");
+        // Redirect langsung ke halaman pilih paket
         Navigator.pushReplacementNamed(context, '/packages');
       } else {
-        _showSnackBar('Registrasi gagal. Silakan coba lagi');
+        _showSnackBar('❌ Registrasi gagal. Silakan coba lagi');
       }
     } catch (e) {
-      _showSnackBar('Error: $e');
+      _showSnackBar('❌ Error: $e');
+      print("❌ Registration error: $e");
     }
 
     setState(() => _isLoading = false);
@@ -194,10 +218,7 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
 
   void _showSnackBar(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
 
@@ -211,10 +232,13 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             // Header
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 30),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFF7070),
+              padding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: 30,
               ),
+              decoration: const BoxDecoration(color: Color(0xFFFF7070)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -259,10 +283,7 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(
-                  top: BorderSide(
-                    color: Colors.grey[200]!,
-                    width: 1,
-                  ),
+                  top: BorderSide(color: Colors.grey[200]!, width: 1),
                 ),
               ),
               child: Row(
@@ -293,7 +314,9 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(color: Colors.white),
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                              ),
                             )
                           : Text(
                               _currentStep == 3 ? 'Lanjut' : 'Lanjut',
@@ -311,16 +334,18 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
   }
 
   Widget _buildProgressIndicator() {
-    final steps = ['Data Siswa', 'Data Ayah', 'Data Ibu', 'Persetujuan & Login'];
+    final steps = [
+      'Data Siswa',
+      'Data Ayah',
+      'Data Ibu',
+      'Persetujuan & Login',
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           steps[_currentStep],
-          style: const TextStyle(
-            color: Colors.white70,
-            fontSize: 13,
-          ),
+          style: const TextStyle(color: Colors.white70, fontSize: 13),
         ),
         const SizedBox(height: 12),
         Row(
@@ -375,7 +400,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Masukkan nama lengkap',
             prefixIcon: const Icon(Icons.person, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -394,7 +422,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Contoh: 12 IPA 1',
             prefixIcon: const Icon(Icons.school, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -413,7 +444,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Nama sekolah',
             prefixIcon: const Icon(Icons.location_city, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -433,7 +467,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: '08xxxxxxxxxx',
             prefixIcon: const Icon(Icons.phone, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -453,7 +490,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Alamat lengkap',
             prefixIcon: const Icon(Icons.location_on, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -484,7 +524,9 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
                   Text(
                     _fotoFileName ?? 'Pilih file',
                     style: TextStyle(
-                      color: _fotoFileName != null ? Colors.black87 : Colors.grey,
+                      color: _fotoFileName != null
+                          ? Colors.black87
+                          : Colors.grey,
                     ),
                   ),
                 ],
@@ -533,7 +575,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Nama lengkap ayah',
             prefixIcon: const Icon(Icons.person, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -552,7 +597,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Pekerjaan',
             prefixIcon: const Icon(Icons.business, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -572,7 +620,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: '08xxxxxxxxxx',
             prefixIcon: const Icon(Icons.phone, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -592,7 +643,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Alamat lengkap',
             prefixIcon: const Icon(Icons.location_on, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
       ],
@@ -636,7 +690,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Nama lengkap ibu',
             prefixIcon: const Icon(Icons.person, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -655,7 +712,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Pekerjaan',
             prefixIcon: const Icon(Icons.business, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -675,7 +735,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: '08xxxxxxxxxx',
             prefixIcon: const Icon(Icons.phone, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -695,7 +758,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'Alamat lengkap',
             prefixIcon: const Icon(Icons.location_on, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
       ],
@@ -711,10 +777,7 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
           decoration: BoxDecoration(
             color: const Color(0xFFFFF3E0),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: const Color(0xFFFF9800),
-              width: 1.5,
-            ),
+            border: Border.all(color: const Color(0xFFFF9800), width: 1.5),
           ),
           child: const Text(
             'Dengan menandatangani formulir ini, saya sebagai orang tua/wali menyatakan bahwa data yang diberikan adalah benar dan saya menyetujui anak saya untuk mengikuti program bimbingan belajar di Bimbel Bintang Muda Center.',
@@ -753,7 +816,9 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
                   Text(
                     _tandaTanganFileName ?? 'Pilih file',
                     style: TextStyle(
-                      color: _tandaTanganFileName != null ? Colors.black87 : Colors.grey,
+                      color: _tandaTanganFileName != null
+                          ? Colors.black87
+                          : Colors.grey,
                     ),
                   ),
                 ],
@@ -813,7 +878,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             hintText: 'email@example.com',
             prefixIcon: const Icon(Icons.email, size: 20),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -842,7 +910,10 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
               },
             ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -863,15 +934,22 @@ class _SiswaRegisterNewPageState extends State<SiswaRegisterNewPage> {
             prefixIcon: const Icon(Icons.lock, size: 20),
             suffixIcon: IconButton(
               icon: Icon(
-                _isConfirmPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                _isConfirmPasswordVisible
+                    ? Icons.visibility
+                    : Icons.visibility_off,
                 size: 20,
               ),
               onPressed: () {
-                setState(() => _isConfirmPasswordVisible = !_isConfirmPasswordVisible);
+                setState(
+                  () => _isConfirmPasswordVisible = !_isConfirmPasswordVisible,
+                );
               },
             ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
+            ),
           ),
         ),
       ],

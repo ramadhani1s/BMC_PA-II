@@ -7,129 +7,198 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"net/url"
 	"os"
+	"strings"
 )
 
 // ================= WHATSAPP INTEGRATION =================
-// Kami menggunakan Twilio WhatsApp API
-// Dokumentasi: https://www.twilio.com/docs/whatsapp
+// Kami menggunakan Fonnte API (populer di Indonesia)
+// Dokumentasi: https://fonnte.com/api/documentation
 
-// WhatsApp config (dari environment variables)
-var (
-	TWILIO_ACCOUNT_SID   = os.Getenv("TWILIO_ACCOUNT_SID")      // Dari Twilio Console
-	TWILIO_AUTH_TOKEN    = os.Getenv("TWILIO_AUTH_TOKEN")       // Dari Twilio Console
-	TWILIO_WHATSAPP_FROM = os.Getenv("TWILIO_WHATSAPP_FROM")   // +14155238886 atau nomor Twilio Anda
-)
+// Get WhatsApp config from environment (at runtime, not init time)
+func getWhatsAppConfig() (string, string, string, string) {
+	fontneToken := os.Getenv("FONNTE_API_TOKEN")
+	twilioSID := os.Getenv("TWILIO_ACCOUNT_SID")
+	twilioToken := os.Getenv("TWILIO_AUTH_TOKEN")
+	twilioFrom := os.Getenv("TWILIO_WHATSAPP_FROM")
+	return fontneToken, twilioSID, twilioToken, twilioFrom
+}
 
-// ================= FUNGSI: SEND WHATSAPP VIA TWILIO =================
+// ================= FUNGSI: SEND WHATSAPP VIA FONNTE =================
 
 func SendWhatsAppNotification(phoneNumber string, message string) error {
-	// Validasi environment variables
-	if TWILIO_ACCOUNT_SID == "" || TWILIO_AUTH_TOKEN == "" {
-		log.Println("WARNING: Twilio credentials not set. Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN environment variables.")
-		log.Printf("Message would be sent to %s: %s\n", phoneNumber, message)
-		return nil // For development, don't fail
+	log.Println("═══════════════════════════════════════════")
+	log.Printf("📲 KIRIM WhatsApp NOTIFICATION")
+	log.Printf("   Nomor: %s", phoneNumber)
+	log.Printf("   Pesan: %s", message)
+	log.Println("═══════════════════════════════════════════")
+
+	// Get config at runtime (after .env loaded)
+	fontneToken, twilioSID, twilioToken, _ := getWhatsAppConfig()
+
+	// Jika Fonnte token ada, gunakan Fonnte
+	if fontneToken != "" {
+		return SendWhatsAppViaFonnte(phoneNumber, message)
 	}
 
+	// Fallback: jika Twilio credentials ada
+	if twilioSID != "" && twilioToken != "" {
+		return SendWhatsAppViaTwilio(phoneNumber, message)
+	}
+
+	// Test mode: hanya log, tidak benar-benar kirim
+	log.Println("⚠️ TEST MODE: WhatsApp credentials not set")
+	log.Println("✅ Pesan AKAN dikirim namun saat ini dalam TEST MODE")
+	log.Println("📝 Setup FONNTE_API_TOKEN di file .env untuk kirim WhatsApp benar-benar")
+	return nil
+}
+
+// ================= FONNTE METHOD (RECOMMENDED) =================
+
+func SendWhatsAppViaFonnte(phoneNumber string, message string) error {
+	// Get Fonnte token at runtime
+	fontneToken, _, _, _ := getWhatsAppConfig()
+
+	// Format nomor untuk Fonnte: 62811234567 (tanpa +)
+	phoneNumber = strings.TrimPrefix(phoneNumber, "+")
+	if strings.HasPrefix(phoneNumber, "0") {
+		phoneNumber = "62" + phoneNumber[1:]
+	} else if !strings.HasPrefix(phoneNumber, "62") {
+		phoneNumber = "62" + phoneNumber
+	}
+
+	log.Printf("📲 Fonnte: Format nomor → %s", phoneNumber)
+
+	// Build request
+	url := "https://api.fonnte.com/send"
+	payload := map[string]interface{}{
+		"target":  phoneNumber,
+		"message": message,
+	}
+
+	jsonData, _ := json.Marshal(payload)
+
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		log.Printf("❌ Fonnte request error: %v", err)
+		return err
+	}
+
+	// Set headers
+	req.Header.Set("Authorization", fontneToken)
+	req.Header.Set("Content-Type", "application/json")
+
+	// Send request
+	client := &http.Client{}
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Printf("❌ Fonnte send error: %v", err)
+		return err
+	}
+	defer resp.Body.Close()
+
+	// Read response
+	body, _ := io.ReadAll(resp.Body)
+	log.Printf("📨 Fonnte Response Status: %d", resp.StatusCode)
+	log.Printf("📨 Fonnte Response Body: %s", string(body))
+
+	// Check status
+	if resp.StatusCode != 200 && resp.StatusCode != 201 {
+		log.Printf("❌ Fonnte API error (status %d): %s", resp.StatusCode, string(body))
+		return fmt.Errorf("Fonnte error: %s", string(body))
+	}
+
+	// Parse response
+	var result map[string]interface{}
+	json.Unmarshal(body, &result)
+
+	if status, ok := result["status"].(bool); ok && status {
+		log.Printf("✅ Fonnte: WhatsApp sent successfully to %s", phoneNumber)
+		return nil
+	}
+
+	log.Printf("⚠️ Fonnte: Response tidak success - %v", result)
+	if reason, ok := result["reason"].(string); ok {
+		return fmt.Errorf("Fontte error: %s", reason)
+	}
+	return fmt.Errorf("Fontte error: message not sent")
+}
+
+// ================= TWILIO METHOD (FALLBACK) =================
+
+func SendWhatsAppViaTwilio(phoneNumber string, message string) error {
+	log.Println("📲 Menggunakan Twilio API (fallback)")
+
+	// Get Twilio config at runtimeR
+	_, twilioSID, twilioToken, twilioFrom := getWhatsAppConfig()
+
 	// Format nomor: harus dengan +62 prefix
-	// Input: 62811234567 → Ubah jadi +62811234567
-	if phoneNumber[0:1] != "+" {
-		if phoneNumber[0:2] == "62" {
+	if !strings.HasPrefix(phoneNumber, "+") {
+		if strings.HasPrefix(phoneNumber, "62") {
 			phoneNumber = "+" + phoneNumber
-		} else if phoneNumber[0:1] == "0" {
+		} else if strings.HasPrefix(phoneNumber, "0") {
 			phoneNumber = "+62" + phoneNumber[1:]
+		} else {
+			phoneNumber = "+62" + phoneNumber
 		}
 	}
 
 	// Build request ke Twilio API
 	urlStr := fmt.Sprintf(
 		"https://api.twilio.com/2010-04-01/Accounts/%s/Messages.json",
-		TWILIO_ACCOUNT_SID,
+		twilioSID,
 	)
 
 	// Prepare form data
-	data := url.Values{}
-	data.Set("From", "whatsapp:"+TWILIO_WHATSAPP_FROM) // Format untuk WhatsApp
-	data.Set("To", "whatsapp:"+phoneNumber)             // Format untuk WhatsApp
-	data.Set("Body", message)
+	formData := map[string]string{
+		"From": "whatsapp:" + twilioFrom,
+		"To":   "whatsapp:" + phoneNumber,
+		"Body": message,
+	}
+
+	// Convert to form-urlencoded
+	data := make([]byte, 0)
+	for k, v := range formData {
+		data = append(data, []byte(k+"="+v+"&")...)
+	}
+	if len(data) > 0 {
+		data = data[:len(data)-1]
+	}
 
 	// Send request
-	req, err := http.NewRequest("POST", urlStr, bytes.NewBufferString(data.Encode()))
+	req, err := http.NewRequest("POST", urlStr, bytes.NewBuffer(data))
 	if err != nil {
+		log.Printf("❌ Twilio request error: %v", err)
 		return err
 	}
 
 	// Set headers
-	req.SetBasicAuth(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+	req.SetBasicAuth(twilioSID, twilioToken)
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 
-	// HTTP client
+	// Send
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
+		log.Printf("❌ Twilio send error: %v", err)
 		return err
 	}
 	defer resp.Body.Close()
 
 	// Read response
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err
-	}
+	body, _ := io.ReadAll(resp.Body)
 
 	// Check status code
 	if resp.StatusCode != 201 && resp.StatusCode != 200 {
-		var errorResponse map[string]interface{}
-		json.Unmarshal(body, &errorResponse)
-		log.Printf("Twilio API error: %v", errorResponse)
-		return fmt.Errorf("Twilio API error: %s", resp.Status)
+		log.Printf("❌ Twilio API error: %s", string(body))
+		return fmt.Errorf("Twilio error: %s", string(body))
 	}
 
 	// Log success
 	var response map[string]interface{}
 	json.Unmarshal(body, &response)
-	log.Printf("WhatsApp sent successfully to %s. SID: %v", phoneNumber, response["sid"])
+	log.Printf("✅ Twilio: WhatsApp sent successfully to %s", phoneNumber)
 
-	return nil
-}
-
-// ================= ALTERNATIF: WHATSAPP BUSINESS API LOKAL =================
-// Jika mau pakai WhatsApp Business API langsung (tanpa Twilio):
-
-func SendWhatsAppNotificationLocal(phoneNumber string, message string) error {
-	// Format: nomor tanpa +
-	// Contoh: 62811234567
-
-	// Endpoint WhatsApp Business API (biasanya di localhost:3000 atau URL service Anda)
-	urlStr := os.Getenv("WHATSAPP_API_URL") // Default: http://localhost:3000/send
-	if urlStr == "" {
-		urlStr = "http://localhost:3000/send"
-	}
-
-	// Prepare request body
-	payload := map[string]interface{}{
-		"phone": phoneNumber,
-		"message": message,
-	}
-
-	jsonData, _ := json.Marshal(payload)
-
-	// Send request
-	resp, err := http.Post(urlStr, "application/json", bytes.NewBuffer(jsonData))
-	if err != nil {
-		log.Printf("Error sending WhatsApp (local): %v", err)
-		return err
-	}
-	defer resp.Body.Close()
-
-	// Check status
-	if resp.StatusCode != 200 {
-		body, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("WhatsApp API error: %s", string(body))
-	}
-
-	log.Printf("WhatsApp sent successfully to %s via local API", phoneNumber)
 	return nil
 }
 

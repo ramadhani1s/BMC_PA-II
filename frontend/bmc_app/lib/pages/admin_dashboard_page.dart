@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../services/session_service.dart';
-import '../services/api_service.dart';
+import 'package:bmc_app/services/api_service.dart';
+import 'package:bmc_app/services/session_service.dart';
+import 'admin/admin_verifikasi_pendaftaran_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({Key? key}) : super(key: key);
@@ -10,617 +11,634 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
-  int _selectedTab = 0;
-  List<dynamic> _pendingPayments = [];
-  bool _isLoading = false;
+  int _selectedMenuIndex = 0;
+
+  // Stats
+  int _menuggur_verifikasi = 0;
+  int _disetujui = 0;
+  int _ditolak = 0;
+  int _total_siswa = 0;
+
+  // Pending data
+  List<dynamic> _pendingRegistrations = [];
 
   @override
   void initState() {
     super.initState();
-    _loadPendingPayments();
+    _loadDashboardData();
   }
 
-  Future<void> _loadPendingPayments() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadDashboardData() async {
     try {
-      final result = await ApiService.getPendingPayments();
-      setState(() => _pendingPayments = result);
+      print("📊 Loading dashboard data...");
+
+      // Get pending registrations
+      final pendingRegs = await ApiService.getPendingRegistrations();
+
+      // Calculate stats from pending registrations
+      int pending = 0;
+      int approved = 0;
+      int rejected = 0;
+      int total = 0;
+
+      // Parse pending registrations
+      List<dynamic> parsedRegs = [];
+      if (pendingRegs is List) {
+        parsedRegs = pendingRegs;
+        for (var reg in parsedRegs) {
+          total++;
+          String status =
+              reg['registration_verified']?.toString().toLowerCase() ?? 'false';
+          if (status == 'false' || status == '0') {
+            pending++;
+          } else if (status == 'true' || status == '1') {
+            approved++;
+          }
+        }
+      }
+
+      setState(() {
+        _menuggur_verifikasi = pending;
+        _disetujui = approved;
+        _ditolak = rejected;
+        _total_siswa = total;
+        _pendingRegistrations = parsedRegs;
+      });
+
+      print(
+        "✅ Dashboard loaded: Pending=$pending, Approved=$approved, Total=$total",
+      );
     } catch (e) {
-      print("Error loading payments: $e");
-    } finally {
-      setState(() => _isLoading = false);
+      print('❌ Error loading dashboard: $e');
+      setState(() {
+        _menuggur_verifikasi = 0;
+        _disetujui = 0;
+        _ditolak = 0;
+        _total_siswa = 0;
+        _pendingRegistrations = [];
+      });
     }
-  }
-
-  void _showPaymentVerificationDialog(int userId, String nama, String email, int amount) {
-    final notesController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Verifikasi Pembayaran'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Nama: $nama', style: const TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Text('Email: $email', style: const TextStyle(fontSize: 13, color: Colors.grey)),
-              const SizedBox(height: 8),
-              Text('Jumlah: Rp ${amount.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.green)),
-              const SizedBox(height: 16),
-              const Text('Catatan (opsional):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: notesController,
-                decoration: InputDecoration(
-                  hintText: 'Masukkan catatan verifikasi',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                  contentPadding: const EdgeInsets.all(12),
-                ),
-                maxLines: 3,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              // Implementasi akan ditambahkan nanti di backend
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Pembayaran berhasil diverifikasi'), backgroundColor: Colors.green),
-              );
-              Navigator.pop(context);
-              _loadPendingPayments();
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-            child: const Text('Verifikasi'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    String pageTitle = '';
+    switch (_selectedMenuIndex) {
+      case 0:
+        pageTitle = 'Dashboard';
+        break;
+      case 1:
+        pageTitle = 'Kelola Jadwal';
+        break;
+      case 2:
+        pageTitle = 'Verifikasi Pendaftaran';
+        break;
+      case 3:
+        pageTitle = 'Kelola Mentor';
+        break;
+      case 4:
+        pageTitle = 'Kelola Absensi';
+        break;
+      case 5:
+        pageTitle = 'Kelola Pengumuman';
+        break;
+      case 6:
+        pageTitle = 'Kelola Paket Les';
+        break;
+      case 7:
+        pageTitle = 'Kelola Profil Alumni';
+        break;
+      default:
+        pageTitle = 'Dashboard';
+    }
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1E7BD8),
+        backgroundColor: Colors.blue,
         elevation: 2,
-        title: const Text(
-          'Admin Dashboard',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-          ),
+        title: Row(
+          children: [
+            Icon(Icons.school, color: Colors.white, size: 24),
+            SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'BMC',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  'Bintang Muda Center',
+                  style: TextStyle(color: Colors.blue[100], fontSize: 10),
+                ),
+              ],
+            ),
+          ],
         ),
         actions: [
-          PopupMenuButton<String>(
-            itemBuilder: (BuildContext context) => [
-              const PopupMenuItem<String>(
-                value: 'profile',
-                child: Row(
-                  children: [
-                    Icon(Icons.person, size: 20),
-                    SizedBox(width: 12),
-                    Text('Profil'),
-                  ],
+          Padding(
+            padding: EdgeInsets.all(12),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(50),
+              ),
+              child: CircleAvatar(
+                backgroundColor: Colors.blue,
+                child: Text(
+                  'A',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const PopupMenuItem<String>(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout, size: 20, color: Colors.red),
-                    SizedBox(width: 12),
-                    Text('Logout', style: TextStyle(color: Colors.red)),
-                  ],
-                ),
-              ),
-            ],
-            onSelected: (String value) async {
-              if (value == 'logout') {
-                await SessionService.clearSession();
-                if (mounted) {
-                  Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-                }
-              }
-            },
-            child: const Icon(Icons.more_vert, color: Colors.white),
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // HEADER GREETING
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: Color(0xFF1E7BD8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Selamat Datang, Admin! 👋',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Kelola siswa, mentor, dan verifikasi pembayaran',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  // STATS GRID
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    children: [
-                      _buildStatCard('Siswa Aktif', '156', Icons.school, Colors.green),
-                      _buildStatCard('Mentors', '12', Icons.person, Colors.orange),
-                      _buildStatCard('Pembayaran\nPending', '12', Icons.payment, Colors.red),
-                      _buildStatCard('Jadwal Ujian', '4', Icons.event, Colors.purple),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // TAB NAVIGATION
-            Container(
-              color: Colors.white,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedTab = 0),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: _selectedTab == 0
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Pembayaran',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: _selectedTab == 0
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedTab = 1),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: _selectedTab == 1
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Mentors',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: _selectedTab == 1
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedTab = 2),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: _selectedTab == 2
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            'Siswa',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: _selectedTab == 2
-                                  ? const Color(0xFF1E7BD8)
-                                  : Colors.grey,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // CONTENT
-            if (_selectedTab == 0) _buildPaymentTab(),
-            if (_selectedTab == 1) _buildMentorsTab(),
-            if (_selectedTab == 2) _buildSiswaTab(),
-          ],
-        ),
-      ),
-      floatingActionButton: _selectedTab == 1
-          ? FloatingActionButton(
-              backgroundColor: const Color(0xFF1E7BD8),
-              onPressed: () {
-                Navigator.pushNamed(context, '/add-mentor');
-              },
-              child: const Icon(Icons.add, color: Colors.white),
-            )
-          : null,
+      drawer: _buildDrawer(),
+      body: _buildContent(),
     );
   }
 
-  Widget _buildStatCard(String label, String count, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+  Widget _buildDrawer() {
+    final List<Map<String, dynamic>> menuItems = [
+      {'icon': Icons.dashboard_rounded, 'label': 'Dashboard', 'index': 0},
+      {
+        'icon': Icons.verified_user,
+        'label': 'Verifikasi Pendaftaran',
+        'index': 2,
+      },
+      {'icon': Icons.people_rounded, 'label': 'Kelola Mentor', 'index': 3},
+      {'icon': Icons.schedule_rounded, 'label': 'Kelola Jadwal', 'index': 1},
+      {'icon': Icons.assignment_rounded, 'label': 'Kelola Absensi', 'index': 4},
+      {
+        'icon': Icons.notifications_rounded,
+        'label': 'Kelola Pengumuman',
+        'index': 5,
+      },
+      {'icon': Icons.card_giftcard, 'label': 'Kelola Paket Les', 'index': 6},
+      {
+        'icon': Icons.person_rounded,
+        'label': 'Kelola Profil Alumni',
+        'index': 7,
+      },
+    ];
+
+    return Drawer(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          // HEADER DRAWER
           Container(
-            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 24),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            count,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Colors.grey,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentTab() {
-    if (_isLoading) {
-      return const Padding(
-        padding: EdgeInsets.all(40),
-        child: CircularProgressIndicator(),
-      );
-    }
-
-    if (_pendingPayments.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          children: [
-            Icon(Icons.check_circle, size: 60, color: Colors.green[300]),
-            const SizedBox(height: 12),
-            const Text(
-              'Tidak ada pembayaran pending',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: _pendingPayments.length,
-      itemBuilder: (context, index) {
-        final payment = _pendingPayments[index];
-        final status = payment['payment_status'] ?? 'pending';
-        final isPending = status == 'pending';
-
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: Colors.grey[200]!,
-              width: 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1E7BD8), Color(0xFF1565C0)],
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header dengan nama dan status
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          payment['nama'] ?? 'Siswa',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black87,
+                        Container(
+                          padding: EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(50),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.15),
+                                blurRadius: 8,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            backgroundColor: Color(0xFF1E7BD8),
+                            radius: 24,
+                            child: Text(
+                              'A',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 20,
+                              ),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          payment['email'] ?? '-',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
+                        SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Admin',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              'admin@gmail.com',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isPending ? Colors.orange[100] : Colors.green[100],
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      isPending ? 'Pending' : 'Verified',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: isPending ? Colors.orange[900] : Colors.green[900],
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ),
+          ),
 
-              const SizedBox(height: 12),
+          // MENU LIST
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              itemCount: menuItems.length,
+              itemBuilder: (context, index) {
+                final item = menuItems[index];
+                final isSelected = _selectedMenuIndex == item['index'];
 
-              // Package & Amount
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Paket',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
+                return Container(
+                  margin: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        setState(
+                          () => _selectedMenuIndex = item['index'] as int,
+                        );
+                        Navigator.pop(context);
+                      },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Color(0xFF1E7BD8).withOpacity(0.15)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              item['icon'] as IconData,
+                              color: isSelected
+                                  ? Color(0xFF1E7BD8)
+                                  : Colors.grey[600],
+                              size: 22,
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: Text(
+                                item['label'] as String,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: isSelected
+                                      ? Color(0xFF1E7BD8)
+                                      : Colors.black87,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_rounded,
+                                color: Color(0xFF1E7BD8),
+                                size: 20,
+                              ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 2),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // DIVIDER
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Divider(thickness: 1, height: 1),
+          ),
+
+          // LOGOUT BUTTON
+          Padding(
+            padding: EdgeInsets.all(8),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  _showLogoutConfirmation();
+                },
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.logout_rounded,
+                        color: Colors.red[600],
+                        size: 22,
+                      ),
+                      SizedBox(width: 16),
                       Text(
-                        payment['package_name'] ?? 'Premium 3 Bulan',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black87,
+                        'Keluar',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.red[600],
                         ),
                       ),
                     ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const Text(
-                        'Harga',
-                        style: TextStyle(fontSize: 11, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Rp ${payment['amount'].toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => '.')}',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF1E7BD8),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              if (isPending) ...[
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  height: 40,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      _showPaymentVerificationDialog(
-                        payment['user_id'] ?? 0,
-                        payment['nama'] ?? '',
-                        payment['email'] ?? '',
-                        payment['amount'] ?? 0,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'Verifikasi Pembayaran',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
                   ),
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
+          SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutConfirmation() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Keluar'),
+          content: Text('Apakah Anda yakin ingin keluar?'),
+          actions: [
+            TextButton(
+              child: Text('Batal'),
+              onPressed: () => Navigator.pop(context),
+            ),
+            TextButton(
+              child: Text('Keluar', style: TextStyle(color: Colors.red)),
+              onPressed: () async {
+                // Clear session (hapus data login admin)
+                await SessionService.clearSession();
+
+                // Close dialog
+                Navigator.pop(context);
+
+                // Navigate to login page with new design and clear navigation stack
+                if (mounted) {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/login',
+                    (route) => false, // Remove all previous routes
+                  );
+                }
+              },
+            ),
+          ],
         );
       },
     );
   }
 
-  Widget _buildMentorsTab() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Data Mentor (Real from Database)',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
-              ElevatedButton.icon(
-                onPressed: () => Navigator.pushNamed(context, '/add-mentor'),
-                icon: const Icon(Icons.add, size: 16),
-                label: const Text('Tambah'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  backgroundColor: Colors.green,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+  Widget _buildContent() {
+    switch (_selectedMenuIndex) {
+      case 0:
+        return _buildDashboardContent();
+      case 2:
+        return _buildVerifikasiPendaftaranContent();
+      default:
+        return Center(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.info_outline, size: 48, color: Colors.blue),
-              const SizedBox(height: 16),
-              const Text(
-                'Mentor akan ditampilkan dari database\nsetelah Anda menambahkan mentor baru',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.grey),
+              Icon(Icons.construction, size: 64, color: Colors.grey[300]),
+              SizedBox(height: 16),
+              Text(
+                'Menu sedang dikembangkan',
+                style: TextStyle(color: Colors.grey[600], fontSize: 16),
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => Navigator.pushNamed(context, '/add-mentor'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                child: const Text('Tambah Mentor Pertama'),
+              SizedBox(height: 8),
+              Text(
+                'Silakan kembali ke dashboard',
+                style: TextStyle(color: Colors.grey[500], fontSize: 12),
               ),
             ],
           ),
+        );
+    }
+  }
+
+  Widget _buildDashboardContent() {
+    return RefreshIndicator(
+      onRefresh: _loadDashboardData,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(16),
+        physics: AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Selamat Datang, Admin! 👋',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue[900],
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Pantau dan kelola sistem BMC dari sini',
+              style: TextStyle(color: Colors.grey[600], fontSize: 12),
+            ),
+            SizedBox(height: 24),
+
+            GridView.count(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              children: [
+                _buildStatCard(
+                  'Menunggu\nVerifikasi',
+                  _menuggur_verifikasi.toString(),
+                  Colors.orange,
+                  Icons.pending_actions,
+                ),
+                _buildStatCard(
+                  'Disetujui',
+                  _disetujui.toString(),
+                  Colors.green,
+                  Icons.check_circle,
+                ),
+                _buildStatCard(
+                  'Ditolak',
+                  _ditolak.toString(),
+                  Colors.red,
+                  Icons.cancel,
+                ),
+                _buildStatCard(
+                  'Total\nSiswa',
+                  _total_siswa.toString(),
+                  Colors.blue,
+                  Icons.people,
+                ),
+              ],
+            ),
+
+            SizedBox(height: 24),
+
+            Text(
+              'Aksi Cepat',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue[900],
+              ),
+            ),
+            SizedBox(height: 12),
+            _buildQuickActionButton(
+              'Verifikasi Pendaftaran Siswa',
+              Icons.verified_user,
+              Colors.orange,
+              () {
+                setState(() => _selectedMenuIndex = 2);
+              },
+            ),
+            SizedBox(height: 10),
+            _buildQuickActionButton(
+              'Lihat Dashboard Lengkap',
+              Icons.dashboard,
+              Colors.blue,
+              () {
+                _loadDashboardData();
+              },
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
-  Widget _buildSiswaTab() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: const Text(
-            'Data Siswa (Real from Database)',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+  Widget _buildVerifikasiPendaftaranContent() {
+    return AdminVerifikasiPendaftaranMobilePage(onRefresh: _loadDashboardData);
+  }
+
+  Widget _buildStatCard(
+    String title,
+    String value,
+    Color color,
+    IconData icon,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+        border: Border.all(color: color.withOpacity(0.2), width: 1),
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon, color: color, size: 32),
+            ),
+            SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey[600],
+                height: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionButton(
+    String label,
+    IconData icon,
+    Color color,
+    VoidCallback onPressed,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ElevatedButton.icon(
+        icon: Icon(icon, size: 20),
+        label: Text(
+          label,
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        style: ElevatedButton.styleFrom(
+          padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-          child: Column(
-            children: [
-              Icon(Icons.info_outline, size: 48, color: Colors.blue),
-              const SizedBox(height: 16),
-              const Text(
-                'Siswa yang sudah diverifikasi akan ditampilkan di sini\nData diambil langsung dari database registrasi',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                '📌 Alur untuk data siswa muncul:\n'
-                '1. Siswa register via halaman registrasi\n'
-                '2. Status = "pending"\n'
-                '3. Admin verifikasi di tab "Pembayaran"\n'
-                '4. Admin approve pembayaran\n'
-                '5. Siswa otomatis masuk ke tab ini',
-                textAlign: TextAlign.start,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-      ],
+        onPressed: onPressed,
+      ),
     );
   }
 }

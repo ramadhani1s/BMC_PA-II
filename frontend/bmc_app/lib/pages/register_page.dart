@@ -19,7 +19,12 @@ class _RegisterPageState extends State<RegisterPage> {
               // BLUE HEADER
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 30),
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 20,
+                  bottom: 30,
+                ),
                 decoration: const BoxDecoration(
                   color: Color(0xFF1B5E99),
                   borderRadius: BorderRadius.only(
@@ -102,7 +107,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     _buildOptionCard(
                       icon: Icons.person_add,
                       title: 'Buat Akun Baru',
-                      description: 'Daftar sebagai siswa baru dan tunggu persetujuan dari admin',
+                      description:
+                          'Daftar sebagai siswa baru dan tunggu persetujuan dari admin',
                       onTap: () {
                         Navigator.pushNamed(context, '/siswa-register');
                       },
@@ -115,7 +121,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     _buildOptionCard(
                       icon: Icons.login,
                       title: 'Sudah Punya Akun',
-                      description: 'Login dengan akun yang sudah ada (admin, mentor, siswa)',
+                      description:
+                          'Login dengan akun yang sudah ada (admin, mentor, siswa)',
                       onTap: () {
                         Navigator.pushNamed(context, '/login');
                       },
@@ -128,7 +135,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     _buildOptionCard(
                       icon: Icons.school,
                       title: 'Input Mentor Baru',
-                      description: 'Admin menambahkan mentor baru ke sistem (akses admin)',
+                      description:
+                          'Admin menambahkan mentor baru ke sistem (akses admin)',
                       onTap: () {
                         _showAdminLoginDialog();
                       },
@@ -211,10 +219,7 @@ class _RegisterPageState extends State<RegisterPage> {
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: borderColor,
-            width: 1.5,
-          ),
+          border: Border.all(color: borderColor, width: 1.5),
         ),
         child: Row(
           children: [
@@ -225,11 +230,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 color: borderColor.withOpacity(0.2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                color: iconColor,
-                size: 28,
-              ),
+              child: Icon(icon, color: iconColor, size: 28),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -257,11 +258,7 @@ class _RegisterPageState extends State<RegisterPage> {
               ),
             ),
             const SizedBox(width: 10),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: borderColor,
-              size: 18,
-            ),
+            Icon(Icons.arrow_forward_ios, color: borderColor, size: 18),
           ],
         ),
       ),
@@ -282,10 +279,7 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
           title: const Text(
             'Login Admin',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           content: SingleChildScrollView(
             child: Column(

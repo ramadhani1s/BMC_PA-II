@@ -4,7 +4,7 @@ class PaymentConfirmationPage extends StatefulWidget {
   final Map<String, dynamic> package;
 
   const PaymentConfirmationPage({Key? key, required this.package})
-      : super(key: key);
+    : super(key: key);
 
   @override
   State<PaymentConfirmationPage> createState() =>
@@ -18,8 +18,10 @@ class _PaymentConfirmationPageState extends State<PaymentConfirmationPage> {
   Widget build(BuildContext context) {
     // Extract price dari string seperti "Rp 6.000.000"
     String priceStr = widget.package['price'];
-    String priceAmount =
-        priceStr.replaceAll('Rp ', '').replaceAll('.', '').trim();
+    String priceAmount = priceStr
+        .replaceAll('Rp ', '')
+        .replaceAll('.', '')
+        .trim();
     int ordinalPrice = int.tryParse(priceAmount) ?? 0;
 
     // Diskon 25% jika ada
@@ -34,7 +36,12 @@ class _PaymentConfirmationPageState extends State<PaymentConfirmationPage> {
             // GREEN HEADER
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 20),
+              padding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: 20,
+              ),
               decoration: const BoxDecoration(
                 color: Color(0xFF4CAF50),
                 borderRadius: BorderRadius.only(
@@ -102,9 +109,11 @@ class _PaymentConfirmationPageState extends State<PaymentConfirmationPage> {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.card_giftcard,
-                                    size: 18,
-                                    color: Color(0xFF4CAF50)),
+                                Icon(
+                                  Icons.card_giftcard,
+                                  size: 18,
+                                  color: Color(0xFF4CAF50),
+                                ),
                                 SizedBox(width: 8),
                                 Text(
                                   'Detail Paket',
@@ -153,9 +162,11 @@ class _PaymentConfirmationPageState extends State<PaymentConfirmationPage> {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.receipt,
-                                    size: 18,
-                                    color: Color(0xFF4CAF50)),
+                                Icon(
+                                  Icons.receipt,
+                                  size: 18,
+                                  color: Color(0xFF4CAF50),
+                                ),
                                 SizedBox(width: 8),
                                 Text(
                                   'Ringkasan Pembayaran',
@@ -414,10 +425,7 @@ class _PaymentConfirmationPageState extends State<PaymentConfirmationPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(
-                  top: BorderSide(
-                    color: Colors.grey[200]!,
-                    width: 1,
-                  ),
+                  top: BorderSide(color: Colors.grey[200]!, width: 1),
                 ),
               ),
               child: SizedBox(

@@ -131,7 +131,10 @@ class _SiswaHomePageState extends State<SiswaHomePage> {
                                       PopupMenuItem<String>(
                                         child: const Text('Pengaturan'),
                                         onTap: () {
-                                          Navigator.pushNamed(context, '/profile');
+                                          Navigator.pushNamed(
+                                            context,
+                                            '/profile',
+                                          );
                                         },
                                       ),
                                       const PopupMenuDivider(),
@@ -606,9 +609,7 @@ class _SiswaHomePageState extends State<SiswaHomePage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: const Text('Konfirmasi Logout'),
         content: const Text('Apakah Anda yakin ingin logout?'),
         actions: [
@@ -620,12 +621,14 @@ class _SiswaHomePageState extends State<SiswaHomePage> {
             onPressed: () async {
               await SessionService.clearSession();
               if (mounted) {
-                Navigator.pushNamedAndRemoveUntil(context, '/welcome', (_) => false);
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/welcome',
+                  (_) => false,
+                );
               }
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Logout'),
           ),
         ],

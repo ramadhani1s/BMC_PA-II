@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
+import '../../services/api_service.dart';
+import '../../services/session_service.dart';
 
 class VirtualAccountPage extends StatefulWidget {
   final Map<String, dynamic> data;
@@ -13,26 +15,116 @@ class VirtualAccountPage extends StatefulWidget {
 
 class _VirtualAccountPageState extends State<VirtualAccountPage> {
   bool _isCopied = false;
-  late String _vaNumber;
-  late DateTime _deadlineTime;
-  late Timer _countdownTimer;
-  late Duration _remainingDuration;
+  String _vaNumber = '8008267692142738';
+  DateTime _deadlineTime = DateTime.now().add(const Duration(hours: 24));
+  Timer? _countdownTimer;
+  Duration _remainingDuration = const Duration(hours: 24);
 
   @override
   void initState() {
     super.initState();
-    // Generate VA Number
-    _vaNumber = '8008267692142738';
-    // Set deadline 24 jam dari sekarang
-    _deadlineTime = DateTime.now().add(const Duration(hours: 24));
-    _remainingDuration = _deadlineTime.difference(DateTime.now());
-    
-    // Start countdown timer
+    print("🔄 [INIT] Virtual Account Page starting...");
+    _generatePaymentVA();
+  }
+
+  Future<void> _generatePaymentVA() async {
+    try {
+      // Get user info dari session
+      final userId = await SessionService.getCurrentUserId();
+      final phoneNumber = await SessionService.getCurrentPhoneNumber();
+
+      print("═══════════════════════════════════════════");
+      print("🔍 DEBUG: Virtual Account Page Init");
+      print("   User ID: $userId");
+      print("   Phone: $phoneNumber");
+      print("═══════════════════════════════════════════");
+
+      if (userId == null) {
+        print("❌ ERROR: User ID tidak ditemukan di session");
+        _setDefaultVA();
+        return;
+      }
+
+      if (phoneNumber == null || phoneNumber.isEmpty) {
+        print(
+          "⚠️ WARNING: Phone number tidak ditemukan, menggunakan empty string",
+        );
+      }
+
+      // Extract price dari package
+      final totalPrice = widget.data['totalPrice'] ?? 0;
+      final packageName = widget.data['package']?['class'] ?? 'Paket Inti';
+      final paymentMethod = widget.data['paymentMethod'] ?? 'bni_va';
+
+      print("📨 Sending GenerateVA Request:");
+      print("   User ID: $userId");
+      print("   Amount: $totalPrice");
+      print("   Package: $packageName");
+      print("   Method: $paymentMethod");
+      print("   Phone: ${phoneNumber ?? '(empty)'}");
+
+      // Call backend endpoint
+      final result = await ApiService.generateVA(
+        userId: userId,
+        amount: totalPrice,
+        packageName: packageName,
+        paymentMethod: paymentMethod,
+        phoneNumber: phoneNumber ?? '',
+      );
+
+      if (result != null) {
+        print("✅ SUCCESS: GenerateVA response received!");
+        print("   VA Number: ${result['va_number']}");
+        print("   Deadline: ${result['deadline']}");
+
+        // Set VA number dan deadline dari response
+        setState(() {
+          _vaNumber = result['va_number'] ?? '8008267692142738';
+          if (result['deadline'] != null) {
+            _deadlineTime = DateTime.parse(result['deadline']);
+          } else {
+            _deadlineTime = DateTime.now().add(const Duration(hours: 24));
+          }
+          _remainingDuration = _deadlineTime.difference(DateTime.now());
+        });
+
+        // Start countdown timer
+        _startCountdownTimer();
+      } else {
+        print("❌ ERROR: GenerateVA returned null");
+        _setDefaultVA();
+      }
+    } catch (e) {
+      print("❌ EXCEPTION saat generateVA: ${e.toString()}");
+      print("   Stack trace: $e");
+      _setDefaultVA();
+    }
+  }
+
+  void _setDefaultVA() {
+    print("⚠️ [DEFAULT] Using default VA values");
+    setState(() {
+      _vaNumber = widget.data['vaNumber'] ?? '8008267692142738';
+      _deadlineTime =
+          widget.data['deadline'] ??
+          DateTime.now().add(const Duration(hours: 24));
+      if (_deadlineTime is String) {
+        _deadlineTime = DateTime.parse(_deadlineTime as String);
+      }
+      _remainingDuration = _deadlineTime.difference(DateTime.now());
+    });
+    _startCountdownTimer();
+  }
+
+  void _startCountdownTimer() {
+    // Cancel existing timer jika ada
+    _countdownTimer?.cancel();
+
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
         _remainingDuration = _deadlineTime.difference(DateTime.now());
         if (_remainingDuration.isNegative) {
-          _countdownTimer.cancel();
+          timer.cancel();
           _remainingDuration = Duration.zero;
         }
       });
@@ -41,7 +133,7 @@ class _VirtualAccountPageState extends State<VirtualAccountPage> {
 
   @override
   void dispose() {
-    _countdownTimer.cancel();
+    _countdownTimer?.cancel();
     super.dispose();
   }
 
@@ -85,7 +177,12 @@ class _VirtualAccountPageState extends State<VirtualAccountPage> {
             // ORANGE HEADER
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 20),
+              padding: const EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 16,
+                bottom: 20,
+              ),
               decoration: const BoxDecoration(
                 color: Color(0xFFF57C00),
                 borderRadius: BorderRadius.only(
@@ -108,7 +205,17 @@ class _VirtualAccountPageState extends State<VirtualAccountPage> {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () async {
+                          // Kembali ke login dengan menghapus session
+                          await SessionService.clearSession();
+                          if (mounted) {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              '/login',
+                              (route) => false,
+                            );
+                          }
+                        },
                         child: const Icon(
                           Icons.close,
                           color: Colors.white,
@@ -390,10 +497,7 @@ class _VirtualAccountPageState extends State<VirtualAccountPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border(
-                  top: BorderSide(
-                    color: Colors.grey[200]!,
-                    width: 1,
-                  ),
+                  top: BorderSide(color: Colors.grey[200]!, width: 1),
                 ),
               ),
               child: SizedBox(
@@ -436,10 +540,7 @@ class _VirtualAccountPageState extends State<VirtualAccountPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFE0E0E0),
-          width: 1,
-        ),
+        border: Border.all(color: const Color(0xFFE0E0E0), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

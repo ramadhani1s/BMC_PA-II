@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import '../services/api_service.dart';
 import '../services/session_service.dart';
-import 'waiting_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -42,24 +41,44 @@ class _LoginPageState extends State<LoginPage> {
         String role = result['role'] ?? '';
         String nama = result['nama'] ?? '';
         String status = result['status'] ?? 'unknown';
+        int? userId = result['id'] as int?;
+        String? phoneNumber = result['phone_number'] as String?;
 
-        await SessionService.saveSession(nama, role);
+        print("═══════════════════════════════════════════");
+        print("🔐 DEBUG LOGIN - SAVE SESSION:");
+        print("   Nama: $nama");
+        print("   Role: $role");
+        print("   User ID: $userId (type: ${userId.runtimeType})");
+        print("   Phone: $phoneNumber");
+        print("═══════════════════════════════════════════");
+
+        await SessionService.saveSession(
+          nama,
+          role,
+          userId: userId,
+          phoneNumber: phoneNumber,
+        );
+
+        // Verify session tersimpan
+        final savedUserId = await SessionService.getCurrentUserId();
+        print("✅ VERIFY SAVED: userId dari session = $savedUserId");
 
         if (!mounted) return;
 
         // Route berdasarkan role
         if (role == "admin") {
-          Navigator.pushNamedAndRemoveUntil(context, '/admin-dashboard', (_) => false);
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/admin-dashboard',
+            (_) => false,
+          );
         } else if (role == "mentor") {
           Navigator.pushNamedAndRemoveUntil(context, '/mentor', (_) => false);
         } else if (role == "siswa") {
           // Check status dari login response langsung
           if (status == "pending") {
             // Siswa belum bayar - ke waiting payment page
-            Navigator.pushReplacementNamed(
-              context,
-              '/waiting-payment',
-            );
+            Navigator.pushReplacementNamed(context, '/waiting-payment');
           } else if (status == "active" || status == "approved") {
             // Siswa sudah bayar dan approved - langsung ke dashboard
             Navigator.pushNamedAndRemoveUntil(context, '/siswa', (_) => false);
@@ -91,20 +110,25 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAFBFC),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // GREEN HEADER - Selamat Datang
+              // MODERN HEADER - Selamat Datang
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.only(left: 20, right: 20, top: 20, bottom: 30),
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 24,
+                  bottom: 32,
+                ),
                 decoration: const BoxDecoration(
-                  color: Color(0xFF4CAF50),
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(0),
-                    bottomRight: Radius.circular(0),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF2E7D32), Color(0xFF43A047)],
                   ),
                 ),
                 child: Column(
@@ -113,39 +137,47 @@ class _LoginPageState extends State<LoginPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Selamat Datang! 👋',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        const Icon(
+                          Icons.arrow_back,
+                          color: Colors.white,
+                          size: 24,
                         ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: 24,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Selamat Datang! 👋',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Masuk untuk melanjutkan belajar dan raih prestasi terbaikmu',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontSize: 12,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Masuk untuk melanjutkan belajar dan raih prestasi terbaikmu',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 13,
-                        height: 1.4,
-                      ),
                     ),
                   ],
                 ),
               ),
               // BODY CONTENT
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -154,41 +186,49 @@ class _LoginPageState extends State<LoginPage> {
                       'Email / No. WhatsApp',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black87,
+                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: emailController,
                       decoration: InputDecoration(
                         hintText: 'Masukkan email atau no. WA',
-                        hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                        prefixIcon: const Icon(Icons.mail_outline, color: Colors.grey),
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFB0BEC5),
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.email_outlined,
+                          color: Color(0xFF90A4AE),
+                          size: 20,
+                        ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
                             color: Color(0xFFE0E0E0),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
                             color: Color(0xFFE0E0E0),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: Color(0xFF4CAF50),
+                            color: Color(0xFF2E7D32),
                             width: 2,
                           ),
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFFAFAFA),
+                        fillColor: const Color(0xFFFAFBFC),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 14,
+                          vertical: 16,
                         ),
                       ),
                     ),
@@ -198,18 +238,26 @@ class _LoginPageState extends State<LoginPage> {
                       'Password',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         color: Colors.black87,
+                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: passwordController,
                       obscureText: !_isPasswordVisible,
                       decoration: InputDecoration(
                         hintText: 'Masukkan password',
-                        hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
+                        hintStyle: const TextStyle(
+                          color: Color(0xFFB0BEC5),
+                          fontSize: 14,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.lock_outline,
+                          color: Color(0xFF90A4AE),
+                          size: 20,
+                        ),
                         suffixIcon: GestureDetector(
                           onTap: () {
                             setState(
@@ -218,35 +266,36 @@ class _LoginPageState extends State<LoginPage> {
                           },
                           child: Icon(
                             _isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                            color: Colors.grey,
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: const Color(0xFF90A4AE),
+                            size: 20,
                           ),
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
                             color: Color(0xFFE0E0E0),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
                             color: Color(0xFFE0E0E0),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(
-                            color: Color(0xFF4CAF50),
+                            color: Color(0xFF2E7D32),
                             width: 2,
                           ),
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFFAFAFA),
+                        fillColor: const Color(0xFFFAFBFC),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 14,
+                          vertical: 16,
                         ),
                       ),
                     ),
@@ -254,16 +303,19 @@ class _LoginPageState extends State<LoginPage> {
                     // Login Button
                     SizedBox(
                       width: double.infinity,
-                      height: 50,
+                      height: 52,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : handleLogin,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFEE5A52),
-                          disabledBackgroundColor: Colors.grey[400],
+                          disabledBackgroundColor: const Color(0xFFEEA5A0),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
-                          elevation: 0,
+                          elevation: 2,
+                          shadowColor: const Color(
+                            0xFFEE5A52,
+                          ).withValues(alpha: 0.4),
                         ),
                         child: _isLoading
                             ? const SizedBox(
@@ -279,68 +331,26 @@ class _LoginPageState extends State<LoginPage> {
                             : const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.login, size: 18, color: Colors.white),
-                                  SizedBox(width: 8),
+                                  Icon(
+                                    Icons.login_outlined,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 10),
                                   Text(
                                     'Masuk Sekarang',
                                     style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
                                       color: Colors.white,
+                                      letterSpacing: 0.3,
                                     ),
                                   ),
                                 ],
                               ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    // Info Box
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFF2196F3),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                color: Color(0xFF1976D2),
-                                size: 18,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Informasi Login',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1976D2),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            '• Akun akan aktif setelah pembayaran dikonfirmasi oleh admin\n'
-                            '• Konfirmasi akan dikirim via WhatsApp dalam 1×24 jam\n'
-                            '• Hubungi admin jika ada kendala login',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF1976D2),
-                              height: 1.6,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                     // Register Link
                     Center(
                       child: Text.rich(
@@ -348,7 +358,7 @@ class _LoginPageState extends State<LoginPage> {
                           text: 'Belum punya akun? ',
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Colors.grey,
+                            color: Color(0xFF90A4AE),
                             fontWeight: FontWeight.w500,
                           ),
                           children: [
@@ -357,7 +367,8 @@ class _LoginPageState extends State<LoginPage> {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF4CAF50),
+                                color: Color(0xFF2E7D32),
+                                letterSpacing: 0.2,
                               ),
                               recognizer: TapGestureRecognizer()
                                 ..onTap = () {
@@ -365,23 +376,6 @@ class _LoginPageState extends State<LoginPage> {
                                 },
                             ),
                           ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    // Admin Login Button
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/admin-login');
-                        },
-                        child: const Text(
-                          'Login sebagai Admin →',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF1E7BD8),
-                            fontWeight: FontWeight.w600,
-                          ),
                         ),
                       ),
                     ),

@@ -29,10 +29,7 @@ class _WaitingPaymentPageState extends State<WaitingPaymentPage> {
         elevation: 0,
         title: const Text(
           'Verifikasi Pembayaran',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         leading: IconButton(
@@ -187,7 +184,11 @@ class _WaitingPaymentPageState extends State<WaitingPaymentPage> {
                         _buildProcessStep(1, 'Pembayaran Diterima', true),
                         _buildProcessStep(2, 'Verifikasi oleh Admin', false),
                         _buildProcessStep(3, 'Notifikasi ke WhatsApp', false),
-                        _buildProcessStep(4, 'Akun Diaktifkan & Siap Login', false),
+                        _buildProcessStep(
+                          4,
+                          'Akun Diaktifkan & Siap Login',
+                          false,
+                        ),
                       ],
                     ),
                   ),
@@ -203,6 +204,46 @@ class _WaitingPaymentPageState extends State<WaitingPaymentPage> {
                     ),
                   ),
                   const SizedBox(height: 30),
+                  // Tombol untuk cek virtual account lagi
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        // Kembali ke halaman virtual account
+                        Navigator.pop(context);
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(
+                          color: Color(0xFF4CAF50),
+                          width: 2,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.arrow_back,
+                            size: 18,
+                            color: Color(0xFF4CAF50),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Kembali ke Virtual Account',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF4CAF50),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   // Contact Admin Button
                   SizedBox(
                     width: double.infinity,
@@ -255,16 +296,14 @@ class _WaitingPaymentPageState extends State<WaitingPaymentPage> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: completed ? const Color(0xFF4CAF50) : const Color(0xFFE0E0E0),
+              color: completed
+                  ? const Color(0xFF4CAF50)
+                  : const Color(0xFFE0E0E0),
               shape: BoxShape.circle,
             ),
             child: Center(
               child: completed
-                  ? const Icon(
-                      Icons.check,
-                      color: Colors.white,
-                      size: 18,
-                    )
+                  ? const Icon(Icons.check, color: Colors.white, size: 18)
                   : Text(
                       step.toString(),
                       style: const TextStyle(
@@ -305,9 +344,7 @@ class _WaitingPaymentPageState extends State<WaitingPaymentPage> {
 
     // For now, just show snackbar
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Buka WhatsApp untuk menghubungi admin'),
-      ),
+      const SnackBar(content: Text('Buka WhatsApp untuk menghubungi admin')),
     );
   }
 }
